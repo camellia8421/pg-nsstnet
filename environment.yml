@@ -1,0 +1,19 @@
+name: pg-nsstnet
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.8.8
+  - pip
+  - cmake=3.25.0
+  - numpy=1.24.4
+  - scipy=1.10.1
+  - pandas=1.1.5
+  - matplotlib=3.7.5
+  - pip:
+      - pyct==1.0
+      - opencv-python==4.2.0.32
+      - tqdm==4.67.1
+      - segyio==1.9.12
+      - --extra-index-url https://download.pytorch.org/whl/cu117
+      - torch==1.13.0+cu117

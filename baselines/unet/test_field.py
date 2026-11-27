@@ -1,16 +1,3 @@
-#!/usr/bin/env python3
-"""Run a trained direct space-time SpaceTimeUNet on one real VSP input pair.
-
-Inputs (default):
-    vx_processed.npy, vz_processed.npy, each shaped (time, depth), normally (512, 64).
-
-The script loads the checkpoint's training-only field statistics, applies the same
-input z-score normalization used during training, predicts [div, curl], and
-converts predictions back to the original target-field scales.
-
-No FK/NSST/curvelet transform is used. Since no div/curl labels are supplied for
-real VSP, this is inference only: R2/RMSE/MAE cannot be calculated.
-"""
 from __future__ import annotations
 
 import argparse
@@ -29,12 +16,12 @@ import torch.nn.functional as F
 # Default paths
 # -----------------------------------------------------------------------------
 DEFAULT_CHECKPOINT = Path(
-    "/home/litianhao/nsst/fk_net/final/runs/ps_spacetime_unet_base8_trainall_testval/best.pt"
+    "./runs/unet_spacetime_model432/best.pt"
 )
-DEFAULT_VX_PATH = Path("/home/litianhao/data/real_vsp_processed/vx_processed.npy")
-DEFAULT_VZ_PATH = Path("/home/litianhao/data/real_vsp_processed/vz_processed.npy")
+DEFAULT_VX_PATH = Path("./data/real_vsp_processed/vx_processed.npy")
+DEFAULT_VZ_PATH = Path("./data/real_vsp_processed/vz_processed.npy")
 DEFAULT_OUTPUT_DIR = Path(
-    "/home/litianhao/nsst/fk_net/final/runs/ps_spacetime_unet_base8_trainall_testval/real_vsp_inference"
+    "./runs/unet_spacetime_model432/evaluation_final_test"
 )
 
 

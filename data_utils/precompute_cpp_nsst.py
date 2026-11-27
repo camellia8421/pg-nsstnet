@@ -1,19 +1,11 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""Offline preprocessing with the repository's compiled C++ NSST.
-
-For every matched VSP sample, decompose vx, vz, div, and curl into
-13 float32 subbands (1 lowpass + 4 mid directions + 8 high directions).
-
-Cache layout per sample:
-    x_raw:   [2, H, W]       (vx, vz)
-    y_raw:   [2, H, W]       (div/P, curl/S)
-    x_coeff: [26, H, W]      (vx[0:13], vz[0:13])
-    y_coeff: [2, 13, H, W]   (div/P, curl/S)
-
-The C++ executable must be built with Config.h configured as:
-    dcompSize = 2, dcomp = {2, 3}, dsize = {32, 16}
-"""
+'''
+python data_utils/precompute_cpp_nsst.py \
+    --root ./data \
+    --cache-dir ./cache \
+    --nsst-exe ./Non-Subsampled_Shearlet_Transform/build/NSST"\
+    --height 512 \
+    --width 64
+'''
 
 import argparse
 import csv

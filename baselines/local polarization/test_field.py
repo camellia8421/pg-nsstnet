@@ -1,19 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""Apply the two-output local polarization method to preprocessed real VSP data.
-
-The implementation follows polarization_ps_two_outputs.py: local 2x2
-hodogram covariance -> principal polarization axes -> P-reference-guided axis
-assignment -> scalar P-like/S-like projections.
-
-Default inputs are the preprocessed real-field Vx/Vz arrays used by the previous
-real-VSP comparison workflow. Inputs are expected to be 2-D (time, depth) NPY
-arrays. No transposition, cropping, resampling, amplitude normalization, or
-label-based evaluation is performed.
-
-The outputs are approximate scalar polarization projections. They are NOT
-true divergence/curl fields and are not a full 2-D/3-D Helmholtz decomposition.
-"""
 from __future__ import annotations
 
 import argparse
@@ -25,8 +9,8 @@ from typing import Optional, Tuple
 import numpy as np
 
 
-DEFAULT_VX_PATH = Path("/home/litianhao/data/real_vsp_processed/vx_processed.npy")
-DEFAULT_VZ_PATH = Path("/home/litianhao/data/real_vsp_processed/vz_processed.npy")
+DEFAULT_VX_PATH = Path("./data/real_vsp_processed/vx_processed.npy")
+DEFAULT_VZ_PATH = Path("./data/real_vsp_processed/vz_processed.npy")
 DEFAULT_OUTPUT_DIR = Path("./real_vsp_polarization")
 
 

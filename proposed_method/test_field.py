@@ -1,18 +1,7 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""Run the direction-adaptive NSST model on a real two-component VSP gather.
-
-This script:
-  1) loads real Vx/Vz arrays;
-  2) computes their 13 NSST subbands with the same C++ NSST executable used in training;
-  3) loads the training checkpoint and its normalization statistics;
-  4) predicts P/S target subbands and denormalizes them;
-  5) writes predicted subbands using the exact file names expected by
-     NSST_SparseInverse;
-  6) invokes the inverse executable as: H W coefficient_prefix output.raw;
-  7) plots Vx, Vz, predicted P and predicted S, and reports Pearson corr(P, S).
-"""
-
+'''
+python scripts/real_vsp_inference.py \
+    --device cuda
+'''
 from __future__ import annotations
 
 import argparse
@@ -30,10 +19,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
-# Keep this script in the same directory as polarization_nsst_train.py.
-# We reuse the exact network definition and C++ forward-transform bridge from training.
 try:
-    import polarization_nsst_train as trainlib
+    import train as trainlib
 except ImportError as exc:
     raise ImportError(
         "Cannot import polarization_nsst_train.py. Put this test script next to "
@@ -42,16 +29,27 @@ except ImportError as exc:
     ) from exc
 
 
-DEFAULT_VX_PATH = Path("/home/litianhao/data/real_vsp_processed/vx_processed.npy")
-DEFAULT_VZ_PATH = Path("/home/litianhao/data/real_vsp_processed/vz_processed.npy")
-DEFAULT_NSST_EXE = Path("/home/litianhao/nsst/github_nsst/build/NSST")
-DEFAULT_NSST_INVERSE_EXE = Path("/home/litianhao/nsst/github_nsst/build/NSST_SparseInverse")
+# -----------------------------------------------------------------------------
+# Project-relative paths
+# -----------------------------------------------------------------------------
+DEFAULT_VX_PATH = Path("./data/real_vsp_processed/vx_processed.npy")
+DEFAULT_VZ_PATH = Path("./data/real_vsp_processed/vz_processed.npy")
+
+DEFAULT_NSST_EXE = Path(
+    "./Non-Subsampled_Shearlet_Transform/build/NSST"
+)
+DEFAULT_NSST_INVERSE_EXE = Path(
+    "./Non-Subsampled_Shearlet_Transform/build/NSST_SparseInverse"
+)
+
 DEFAULT_CHECKPOINT = Path(
-    "/home/litianhao/nsst/pg_cpp_nsst/runs/polar_nsst_direction_adaptive/best.pt"
+    "./runs/polar_nsst_direction_adaptive/best.pt"
 )
+
 DEFAULT_OUTPUT_DIR = Path(
-    "/home/litianhao/nsst/pg_cpp_nsst/runs/polar_nsst_direction_adaptive/real_vsp_test"
+    "./runs/polar_nsst_direction_adaptive/real_vsp_test"
 )
+
 DEFAULT_DT = 0.004
 DEFAULT_DZ = 20.0
 DEFAULT_DEPTH_ORIGIN = 1110.94

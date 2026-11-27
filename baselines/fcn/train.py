@@ -1,26 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""~536.7K-parameter FCN baseline for two-component VSP P/S-wavefield separation.
-
-Input : [Vx, Vz], shape [2, time, receiver]
-Target: [div, curl], interpreted as [P, S], shape [2, time, receiver]
-
-The network follows the FCN_simple design principle from Wei et al.: five
-same-resolution 3x3 convolutions with ReLU, followed by independent 1x1 P/S
-prediction heads. It intentionally contains no pooling, upsampling, skip
-connections, or normalization layers.
-
-The model has exactly 536,700 trainable parameters for the default channel
-configuration (52, 81, 128, 151, 169).
-
-Dataset layout:
-  train_root/{vx,vz,div,curl}/*.npy
-  external_root/{vx,vz,div,curl}/*.npy
-
-All four component folders must contain matching sample IDs. All samples in
-train_root are used for training. external_root is deterministically split
-into validation and held-out test subsets (default 20% / 80%, seed 42).
-"""
+'''
+python train.py \
+    --train-root ./data/train_model_432_preprocessed_512x64 \
+    --test-root ./data/test_model_432_preprocessed_512x64 \
+    --out-dir ./runs/fcn_model432 \
+    --epochs 500 \
+    --batch-size 16 \
+    --lr 1e-3 \
+    --weight-decay 1e-5 \
+    --val-ratio 0.2 \
+    --seed 42 \
+    --num-workers 2 \
+    --amp
+'''
 
 import argparse
 import json
@@ -37,9 +30,9 @@ import torch.nn.functional as F
 from torch.utils.data import DataLoader, Dataset
 
 
-DEFAULT_TRAIN_ROOT = "/home/litianhao/data/train_model_432_preprocessed_512x64"
-DEFAULT_TEST_ROOT = "/home/litianhao/data/test_model_432_preprocessed_512x64"
-DEFAULT_OUT_DIR = "/home/litianhao/nsst/pg_cpp_nsst/runs/fcn_536k_model432"
+DEFAULT_TRAIN_ROOT = "./data/train_model_432_preprocessed_512x64"
+DEFAULT_TEST_ROOT = "./data/test_model_432_preprocessed_512x64"
+DEFAULT_OUT_DIR = "./nsst/pg_cpp_nsst/runs/fcn_model432"
 COMPONENTS = ("vx", "vz", "div", "curl")
 
 

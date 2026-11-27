@@ -1,32 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""Noise-robustness evaluation for the 536.7K-parameter VSP FCN baseline.
-
-Independent Gaussian white noise is added to the original time-depth Vx/Vz
-arrays BEFORE the training-time z-score normalization. For each component,
-noise sigma = noise_ratio * RMS(clean component).
-
-Default noise levels are 0, 0.5, and 1.0. The zero-noise baseline uses one
-forward pass per sample; each nonzero noise level uses --repeats independent
-noise realizations per sample.
-
-This script is matched to the FCN training checkpoint format:
-  checkpoint['model_state']
-  checkpoint['normalization_stats'] with x_mean/x_std/y_mean/y_std
-  <checkpoint directory>/split.json with test_ids/validation_ids
-
-By default, only the held-out IDs in split.json['test_ids'] are evaluated.
-Metrics are computed after inverse z-score conversion, in the original
-physical target scale: P=div and S=curl.
-
-Pooled metrics are accumulated over all pixels, selected samples, and noise
-realizations at each noise level. Definitions:
-  R2       = 1 - SSE / sum((target - mean(target))**2)
-  SNR      = 10*log10(sum(target**2) / SSE)
-  PSNR     = 20*log10(max(abs(target)) / pooled_RMSE)
-
-No FK/NSST/curvelet transform is used.
-"""
 from __future__ import annotations
 
 import argparse
@@ -48,11 +19,11 @@ import torch.nn as nn
 # Defaults: adjust only if your FCN run is stored elsewhere.
 # -----------------------------------------------------------------------------
 DEFAULT_CHECKPOINT = Path(
-    "/home/litianhao/nsst/pg_cpp_nsst/duibi/FCN/runs/fcn_536k_model432/best.pt"
+    "./runs/fcn_model432/best.pt"
 )
-DEFAULT_TEST_ROOT = Path("/home/litianhao/data/test_model_432_preprocessed_512x64")
+DEFAULT_TEST_ROOT = Path("./data/test_model_432_preprocessed_512x64")
 DEFAULT_OUTPUT_DIR = Path(
-    "/home/litianhao/nsst/pg_cpp_nsst/duibi/FCN/runs/fcn_536k_model432/noise_robustness"
+    "./runs/fcn_model432/noise_robustness"
 )
 COMPONENTS = ("vx", "vz", "div", "curl")
 EXPECTED_CHANNELS = (52, 81, 128, 151, 169)

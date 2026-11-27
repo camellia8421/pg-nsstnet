@@ -1,51 +1,13 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-Direction-resolved polarization-adaptive NSST network for two-component VSP P/S separation.
-
-Pipeline
---------
-1) prepare: run the user's C++ NSST executable on vx, vz, div (P target), curl (S target),
-   and cache the 13 real-valued subbands for every sample.
-2) train: train three independent scale branches (1 + 4 + 8 directions). Within each
-   scale, all directions share one CNN encoder and one P/S coefficient head. A local
-   polarization descriptor drives spatial direction attention and feature modulation.
-3) evaluate: evaluate a checkpoint on the held-out test split and optionally save
-   denormalized predicted coefficient tensors.
-
-Important methodological note
-------------------------------
-The C++ NSST executable is an offline, non-differentiable preprocessing operator here.
-The network is trained with scale-balanced subband-domain supervision. The C++ inverse
-transform is therefore NOT part of autograd and no time-domain reconstruction loss is
-used in this script. Use the saved predicted coefficients with the matching C++ inverse
-implementation for final time-depth-domain reconstruction and wavefield metrics.
-
-Expected data layout
---------------------
-root/
-  vx/*.npy
-  vz/*.npy
-  div/*.npy   # P-wave target
-  curl/*.npy  # S-wave target
-
-The four folders must contain matching sample IDs. Files may be named, for example,
-"vx_0.npy", "vz_0.npy", "div_0.npy", "curl_0.npy" or simply "0.npy" in each folder.
-
-Expected C++ executable interface
----------------------------------
-NSST input.raw HEIGHT WIDTH output_prefix
-
-Expected manifest
------------------
-output_prefix_manifest.csv with columns:
-scale,direction,height,width,filename
-and 13 files arranged as 1 lowpass + 4 mid-scale directions + 8 high-scale directions.
-"filename" entries may be absolute paths or paths relative to the manifest directory.
-"""
-
+'''
+python scripts/train_polar_nsst.py train \
+    --epochs 200 \
+    --batch-size 2 \
+    --width 32 \
+    --dropout 0.05 \
+    --lr 1e-3 \
+    --amp
+'''
 from __future__ import annotations
-
 import argparse
 import csv
 import json
@@ -71,13 +33,18 @@ from torch.utils.data import DataLoader, Dataset
 # -----------------------------------------------------------------------------
 # Project defaults
 # -----------------------------------------------------------------------------
-DEFAULT_TRAIN_ROOT = "/home/litianhao/data/train_model_432_preprocessed_512x64"
-DEFAULT_TEST_ROOT = "/home/litianhao/data/test_model_432_preprocessed_512x64"
-DEFAULT_NSST_EXE = "/home/litianhao/nsst/github_nsst/build/NSST"
+DEFAULT_TRAIN_ROOT = "./data/train_model_432_preprocessed_512x64"
+DEFAULT_TEST_ROOT = "./data/test_model_432_preprocessed_512x64"
+
+DEFAULT_NSST_EXE = "./Non-Subsampled_Shearlet_Transform/build/NSST"
+
+DEFAULT_CACHE_DIR = "./cache/cache_432"
+DEFAULT_RUN_DIR = "./runs/polar_nsst_direction_adaptive"
+DEFAULT_EVAL_DIR = "./runs/polar_nsst_direction_adaptive/evaluation"
+
 SCALE_SLICES = ((0, 1), (1, 5), (5, 13))
 SCALE_NAMES = ("low", "mid", "high")
 EXPECTED_DIRECTIONS = (1, 4, 8)
-
 
 def set_seed(seed: int) -> None:
     random.seed(seed)
@@ -1138,7 +1105,7 @@ def evaluate_command(args: argparse.Namespace) -> None:
 
 
 def add_common_data_args(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--cache-dir", default="/home/litianhao/nsst/pg_cpp_nsst/cache_432")
+    parser.add_argument("--cache-dir", default=DEFAULT_CACHE_DIR)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -1151,7 +1118,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_prepare.add_argument("--train-root", default=DEFAULT_TRAIN_ROOT)
     p_prepare.add_argument("--test-root", default=DEFAULT_TEST_ROOT)
     p_prepare.add_argument("--nsst-exe", default=DEFAULT_NSST_EXE)
-    p_prepare.add_argument("--cache-dir", default="/home/litianhao/nsst/pg_cpp_nsst/cache_432")
+    p_prepare.add_argument("--cache-dir", default=DEFAULT_CACHE_DIR)
     p_prepare.add_argument("--val-ratio", type=float, default=0.2)
     p_prepare.add_argument("--seed", type=int, default=42)
     p_prepare.add_argument("--log-every", type=int, default=10)
@@ -1160,7 +1127,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_train = subparsers.add_parser("train", help="Train the polarization-guided NSST network")
     add_common_data_args(p_train)
-    p_train.add_argument("--out-dir", default="/home/litianhao/nsst/pg_cpp_nsst/runs/polar_nsst_direction_adaptive")
+    p_train.add_argument("--out-dir", default=DEFAULT_RUN_DIR)
     p_train.add_argument("--epochs", type=int, default=200)
     p_train.add_argument("--batch-size", type=int, default=2)
     p_train.add_argument("--width", type=int, default=32)
@@ -1186,7 +1153,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_eval = subparsers.add_parser("evaluate", help="Evaluate a trained checkpoint on a cache split")
     add_common_data_args(p_eval)
     p_eval.add_argument("--checkpoint", required=True)
-    p_eval.add_argument("--out-dir", default="/home/litianhao/nsst/pg_cpp_nsst/runs/polar_nsst_direction_adaptive/evaluation")
+    p_eval.add_argument("--out-dir", default=DEFAULT_EVAL_DIR)
     p_eval.add_argument("--split", choices=("train", "val", "test"), default="test")
     p_eval.add_argument("--batch-size", type=int, default=2)
     p_eval.add_argument("--num-workers", type=int, default=2)

@@ -48,11 +48,11 @@ from torch.utils.data import Dataset, DataLoader
 # Defaults
 # -----------------------------------------------------------------------------
 DEFAULT_CHECKPOINT = Path(
-    "/home/litianhao/nsst/pg_cpp_nsst/duibi/unet/runs/unet_spacetime_model432/best.pt"
+    "./runs/unet_spacetime_model432/best.pt"
 )
-DEFAULT_TEST_ROOT = Path("/home/litianhao/data/test_model_432_preprocessed_512x64")
+DEFAULT_TEST_ROOT = Path("./data/test_model_432_preprocessed_512x64")
 DEFAULT_OUTPUT_DIR = Path(
-    "/home/litianhao/nsst/pg_cpp_nsst/duibi/unet/runs/unet_spacetime_model432/noise_robustness"
+    "./runs/unet_spacetime_model432/noise_robustness"
 )
 
 

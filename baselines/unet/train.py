@@ -1,15 +1,3 @@
-#!/usr/bin/env python3
-"""Train a direct space-time U-Net for VSP P/S-like target prediction.
-
-Input : raw space-time fields vx, vz, shape (2, 512, 64)
-Target: raw space-time fields div, curl, shape (2, 512, 64)
-
-No FK/NSST/curvelet transforms are used. The only preprocessing is per-field
-z-score normalization using statistics calculated from the training root only.
-All samples from --data-root are used for gradient updates. --test-root is split
-into a validation subset (for checkpoint selection/early stopping) and a final
-held-out subset (reported once after training).
-"""
 from __future__ import annotations
 
 import argparse

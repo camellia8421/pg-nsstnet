@@ -1,25 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""Run the ~536.7K-parameter FCN P/S separator on one real VSP gather.
-
-Inputs (time, receiver):
-  vx_processed.npy
-  vz_processed.npy
-
-The model and normalization statistics are loaded from the checkpoint created by
-train_fcn536k_vsp.py. No NSST transform or C++ inverse transform is involved:
-the FCN predicts P and S wavefields directly in the time-depth domain.
-
-Outputs:
-  predicted_P_wavefield.npy
-  predicted_S_wavefield.npy
-  predicted_PS_wavefields.npz
-  real_vsp_input_and_predicted_PS.png
-  predicted_P_wavefield.png
-  predicted_S_wavefield.png
-  real_vsp_metrics.json
-"""
-
 import argparse
 import json
 import math
@@ -32,13 +10,13 @@ import torch
 import torch.nn as nn
 
 
-DEFAULT_VX_PATH = Path("/home/litianhao/data/real_vsp_processed/vx_processed.npy")
-DEFAULT_VZ_PATH = Path("/home/litianhao/data/real_vsp_processed/vz_processed.npy")
+DEFAULT_VX_PATH = Path("./data/real_vsp_processed/vx_processed.npy")
+DEFAULT_VZ_PATH = Path("./data/real_vsp_processed/vz_processed.npy")
 DEFAULT_CHECKPOINT = Path(
-    "/home/litianhao/nsst/pg_cpp_nsst/duibi/FCN/runs/fcn_536k_model432/best.pt"
+    "./runs/fcn_model432/best.pt"
 )
 DEFAULT_OUT_DIR = Path(
-    "/home/litianhao/nsst/pg_cpp_nsst/duibi/FCN/runs/fcn_536k_model432/real_vsp_test"
+    "./runs/fcn_model432/real_vsp_test"
 )
 
 # Geometry from the VSP data convention used in the project.

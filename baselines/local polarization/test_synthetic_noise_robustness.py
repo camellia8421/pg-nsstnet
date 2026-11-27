@@ -1,32 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""Noise-robustness evaluation for the two-output local VSP polarization method.
-
-Noise is added independently to the raw time-depth Vx and Vz gathers BEFORE
-local covariance/PCA polarization estimation.  For each input component,
-noise sigma = noise_ratio * RMS(clean component).
-
-Default noise levels are 0, 0.5, and 1.0.  The zero-noise baseline is evaluated
-once; each nonzero noise level uses --repeats independent realizations per
-sample.  By default, sample IDs are read from the same FCN-style split.json
-(test_ids) used by the companion FCN robustness evaluation.  The selected
-IDs can also be read from U-Net-style final_test_ids or NSST-style test lists.
-
-The polarization algorithm is the same local 2x2 covariance/eigen-axis method
-as polarization_ps_two_outputs.py.  It returns scalar P-like and S-like
-projection amplitudes.  As explicitly requested, this script scores P-like
-against div and S-like against curl. IMPORTANT: these projections have the
-units of the input velocity components, whereas true divergence/curl generally
-have derivative units.  Thus the requested metrics are numerical diagnostics,
-not physically dimensionally consistent P/S accuracy metrics and should not
-be presented as directly comparable to supervised models without qualification.
-
-Pooled metrics are calculated over all pixels, selected samples, and noise
-realizations at each noise level:
-  R2   = 1 - SSE / sum((target - mean(target))**2)
-  SNR  = 10*log10(sum(target**2) / SSE)
-  PSNR = 20*log10(max(abs(target)) / pooled_RMSE)
-"""
 from __future__ import annotations
 
 import argparse
@@ -42,12 +13,12 @@ from typing import Dict, List, Optional, Sequence, Tuple, Any
 import numpy as np
 
 
-DEFAULT_TEST_ROOT = Path("/home/litianhao/data/test_model_432_preprocessed_512x64")
+DEFAULT_TEST_ROOT = Path("./data/test_model_432_preprocessed_512x64")
 DEFAULT_SPLIT_FILE = Path(
-    "/home/litianhao/nsst/pg_cpp_nsst/duibi/FCN/runs/fcn_536k_model432/split.json"
+    "./FCN/runs/fcn_model432/split.json"
 )
 DEFAULT_OUTPUT_DIR = Path(
-    "/home/litianhao/nsst/pg_cpp_nsst/duibi/polarization/runs/polarization_model432/noise_robustness"
+    "./polarization/runs/polarization_model432/noise_robustness"
 )
 COMPONENTS = ("vx", "vz", "div", "curl")
 

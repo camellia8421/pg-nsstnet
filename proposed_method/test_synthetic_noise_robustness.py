@@ -1,39 +1,10 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""Noise-robustness evaluation for PolarizationGuidedNSSTNet.
-
-Noise is added to the original time-depth Vx/Vz gathers BEFORE C++ NSST.
-Each component receives independent spatial Gaussian white noise with
-sigma = noise_ratio * RMS(clean_component).
-
-For every noise level the script:
-  1. loads held-out test samples and the matching coefficient-domain targets;
-  2. perturbs raw Vx/Vz, runs the C++ NSST analysis transform;
-  3. applies the trained direction-resolved polarization-adaptive network;
-  4. evaluates predicted NSST coefficients against cached target coefficients;
-  5. optionally runs C++ NSST_SparseInverse and evaluates time-depth P/S fields;
-  6. writes JSON/CSV metrics and robustness plots.
-
-The 0.0 noise level is the clean-input baseline. A noise ratio of 1.0 means
-that the Gaussian noise standard deviation equals the RMS amplitude of each
-input component. Noise realizations are independent for Vx and Vz.
-
-Expected cache format:
-  cache_dir/test/<safe_sample_id>.npz with keys x and y, where
-  x: [2,13,H,W], y: [2,13,H,W].
-Expected split metadata:
-  cache_dir/split.json with a list under key "test".
-
-C++ interfaces:
-  NSST input.raw HEIGHT WIDTH output_prefix
-  NSST_SparseInverse HEIGHT WIDTH coefficient_prefix output.raw
-
-Inverse coefficient names:
-  prefix_s0_lowpass.raw
-  prefix_s1_d0.raw ... prefix_s1_d3.raw
-  prefix_s2_d0.raw ... prefix_s2_d7.raw
-"""
-
+'''
+python scripts/noise_robustness.py \
+    --noise-levels 0,0.5,1.0 \
+    --repeats 2 \
+    --max-samples 5 \
+    --amp
+'''
 from __future__ import annotations
 
 import argparse
@@ -57,21 +28,26 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 
+
 # -----------------------------------------------------------------------------
 # Defaults and model definition (kept identical to the training script)
 # -----------------------------------------------------------------------------
-DEFAULT_CACHE_DIR = "/home/litianhao/nsst/pg_cpp_nsst/cache_62"
-DEFAULT_TEST_ROOT = "/home/litianhao/data/test_model_62_preprocessed_512x64"
-DEFAULT_CHECKPOINT = "/home/litianhao/nsst/pg_cpp_nsst/runs/polar_nsst_direction_adaptive_62/best.pt"
-DEFAULT_NSST_EXE = "/home/litianhao/nsst/github_nsst/build/NSST"
-DEFAULT_INVERSE_EXE = "/home/litianhao/nsst/github_nsst/build/NSST_SparseInverse"
-DEFAULT_OUTPUT_DIR = "/home/litianhao/nsst/pg_cpp_nsst/runs/polar_nsst_direction_adaptive_62/noise_robustness"
+# -----------------------------------------------------------------------------
+# Defaults and model definition (kept identical to the training script)
+# -----------------------------------------------------------------------------
+DEFAULT_CACHE_DIR = "./cache/cache_62"
+DEFAULT_TEST_ROOT = "./data/test_model_62_preprocessed_512x64"
+DEFAULT_CHECKPOINT = "./runs/polar_nsst_direction_adaptive_62/best.pt"
+
+DEFAULT_NSST_EXE = "./Non-Subsampled_Shearlet_Transform/build/NSST"
+DEFAULT_INVERSE_EXE = "./Non-Subsampled_Shearlet_Transform/build/NSST_SparseInverse"
+
+DEFAULT_OUTPUT_DIR = "./runs/polar_nsst_direction_adaptive_62/noise_robustness"
 
 SCALE_SLICES = ((0, 1), (1, 5), (5, 13))
 SCALE_NAMES = ("low", "mid", "high")
 EXPECTED_DIRECTIONS = (1, 4, 8)
 EXPECTED_SCALE_DIRS = {0: [-1], 1: [0, 1, 2, 3], 2: list(range(8))}
-
 
 def train_command(*args, **kwargs):
     """Placeholder needed to deserialize legacy checkpoints storing args.func."""
